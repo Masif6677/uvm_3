@@ -1,0 +1,20 @@
+# Копирование массива [10, 20, 30] с адреса 400 на адрес 410
+LOAD 1, 400
+LOAD 2, 10
+WRITE 1, 2
+LOAD 1, 401
+LOAD 2, 20
+WRITE 1, 2
+LOAD 1, 402
+LOAD 2, 30
+WRITE 1, 2
+LOAD 0, 0
+READ 0, 3, 400
+LOAD 4, 410
+WRITE 4, 3
+READ 0, 3, 401
+LOAD 4, 411
+WRITE 4, 3
+READ 0, 3, 402
+LOAD 4, 412
+WRITE 4, 3
