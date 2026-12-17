@@ -1,4 +1,4 @@
-"""Интерпретатор УВМ (Этап 3: память и базовые команды)."""
+"""Интерпретатор УВМ (Этап 4: АЛУ с побитовым ИЛИ)."""
 
 import argparse
 from pathlib import Path
@@ -10,6 +10,7 @@ from src.spec import (
     Instruction,
     OPCODE_SIZE_MAP,
     OP_LOAD,
+    OP_OR,
     OP_READ,
     OP_WRITE,
     decode_instruction,
@@ -37,6 +38,8 @@ class UVM:
         elif inst.a == OP_WRITE:
             addr = self.regs[inst.b]
             self.memory[addr] = self.regs[inst.c]
+        elif inst.a == OP_OR:
+            self.regs[inst.b] = self.regs[inst.b] | self.memory[inst.c]
 
     def run_binary(self, data: bytes) -> None:
         """Загружает байты в память и выполняет команды по порядку."""
