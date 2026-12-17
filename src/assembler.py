@@ -1,14 +1,19 @@
-"""CLI-ассемблер УВМ (Этап 1: промежуточное представление)."""
+"""CLI-ассемблер УВМ (Этап 2: генерация машинного кода)."""
 
 import argparse
 from pathlib import Path
 import sys
 from typing import List, Optional
 
-from src.spec import Instruction, MNEMONIC_TO_OP, OP_READ
+from src.spec import (
+    Instruction,
+    MNEMONIC_TO_OP,
+    OP_READ,
+    encode_instruction,
+    format_bytes,
+)
 
 EXIT_OK = 0
-EXIT_ERR = 1
 
 
 def parse_line(line: str) -> Optional[Instruction]:
@@ -37,6 +42,12 @@ def assemble_text(text: str) -> List[Instruction]:
     return result
 
 
+def assemble_to_bytes(program: List[Instruction]) -> bytes:
+    """Кодирует список инструкций в байтовую последовательность."""
+    chunks = [encode_instruction(inst) for inst in program]
+    return b''.join(chunks)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """Точка входа ассемблера."""
     parser = argparse.ArgumentParser(description='Ассемблер УВМ.')
@@ -46,9 +57,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     text = Path(args.source).read_text(encoding='utf-8')
     program = assemble_text(text)
+    binary = assemble_to_bytes(program)
+    Path(args.output).write_bytes(binary)
+    print(f'Размер бинарного файла: {len(binary)} байт')
     if args.test:
         for inst in program:
-            print(inst.format_fields())
+            raw = encode_instruction(inst)
+            print(f'{inst.format_fields()} -> {format_bytes(raw)}')
     return EXIT_OK
 
 
